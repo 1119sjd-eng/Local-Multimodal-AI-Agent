@@ -1,0 +1,51 @@
+﻿id,title,reference,query,prediction,pages,indexed_pages,chunks,rank,target_page,top1,top2,top3
+1512.03385,Deep Residual Learning for Image Recognition,计算机视觉,如何用跨层捷径解决深层图像识别网络的退化问题？,计算机视觉,12,12,47,1,2,1512.03385,2111.06377,2103.00020
+2010.11929,An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale,计算机视觉,如何把图像切成固定大小的块当作词元做分类？,计算机视觉,22,22,55,13,1,2511.16719,2103.00020,2603.14482
+1506.02640,"You Only Look Once: Unified, Real-Time Object Detection",计算机视觉,如何用单个网络一次预测边界框和类别实现实时检测？,计算机视觉,10,10,34,1,1,1506.02640,2005.12872,2508.10104
+2005.12872,End-to-End Object Detection with Transformers,计算机视觉,用集合预测与二分图匹配实现端到端目标检测的方法是什么？,计算机视觉,26,26,55,1,5,2005.12872,2511.16719,2304.02643
+1703.06870,Mask R-CNN,计算机视觉,如何在检测框架中为每个实例增加像素级掩码分支？,计算机视觉,12,12,49,1,1,1703.06870,2005.12872,2511.16719
+2111.06377,Masked Autoencoders Are Scalable Vision Learners,计算机视觉,遮挡大部分图像块再用轻量解码器重建能否学到视觉特征？,计算机视觉,14,14,50,1,2,2111.06377,2301.12597,1512.03385
+2304.07193,DINOv2: Learning Robust Visual Features without Supervision,计算机视觉,如何在大规模精选无标注图片上自监督学习稳健的通用视觉特征？,计算机视觉,32,32,89,1,1,2304.07193,2508.10104,2111.06377
+2508.10104,DINOv3,计算机视觉,如何通过锚定格拉姆矩阵缓解长时间视觉预训练中稠密特征退化？,计算机视觉,67,67,190,1,11,2508.10104,2603.14482,2204.14198
+2304.02643,Segment Anything,计算机视觉,怎样通过点击或框选提示分割任意物体？,计算机视觉,30,30,133,2,13,2511.16719,2304.02643,2511.21631
+2511.16719,SAM 3: Segment Anything with Concepts,计算机视觉,如何使用概念提示分割并追踪所有符合描述的实例？,多模态学习,78,78,232,1,3,2511.16719,2511.21631,2311.06242
+1706.03762,Attention Is All You Need,自然语言处理,不用循环和卷积，怎样仅靠注意力实现机器翻译？,自然语言处理,15,15,36,1,1,1706.03762,2005.12872,2010.11929
+1810.04805,BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding,自然语言处理,掩码语言建模和下一句预测如何训练双向语言编码器？,自然语言处理,16,16,53,1,4,1810.04805,2103.00020,1706.03762
+2005.14165,Language Models are Few-Shot Learners,自然语言处理,千亿参数自回归模型能否只靠提示中的少数示例完成新任务？,自然语言处理,75,75,198,1,1,2005.14165,2410.24164,2501.12948
+1908.10084,Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks,自然语言处理,怎样用孪生网络高效计算句子之间的语义相似度？,自然语言处理,11,11,36,1,9,1908.10084,1810.04805,2005.14165
+2004.04906,Dense Passage Retrieval for Open-Domain Question Answering,自然语言处理,开放域问答中如何用双编码器从海量段落中找出证据？,自然语言处理,13,13,46,1,2,2004.04906,2005.11401,2606.19348
+2005.11401,Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,自然语言处理,如何将外部非参数知识库的检索结果用于知识密集型文本生成？,自然语言处理,19,19,54,1,2,2005.11401,2004.04906,2005.14165
+2407.21783,The Llama 3 Herd of Models,自然语言处理,开源的四千亿参数多语言模型家族是如何训练和对齐的？,自然语言处理,92,92,298,3,83,2505.09388,2303.08774,2407.21783
+2501.12948,DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning,自然语言处理,如何通过大规模强化学习激发语言模型的推理能力并蒸馏给小模型？,强化学习,86,86,199,1,1,2501.12948,2511.21631,2606.19348
+2505.09388,Qwen3 Technical Report,自然语言处理,如何在同一语言模型中切换思考和非思考模式并控制推理预算？,自然语言处理,35,35,98,1,11,2505.09388,2606.19348,2501.12948
+2606.19348,DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence,自然语言处理,如何高效处理百万词元上下文并降低长序列推理成本？,自然语言处理,58,58,149,1,4,2606.19348,2407.21783,2505.09388
+2103.00020,Learning Transferable Visual Models From Natural Language Supervision,多模态学习,如何利用网络图片和文字配对进行对比学习以实现零样本分类？,多模态学习,48,48,181,1,8,2103.00020,2204.14198,2508.10104
+2201.12086,BLIP: Bootstrapping Language-Image Pre-training for Unified Vision-Language Understanding and Generation,多模态学习,如何通过生成和过滤图注来改善图文预训练的噪声数据？,多模态学习,12,12,41,1,4,2201.12086,2607.19064,2311.06242
+2301.12597,BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models,多模态学习,如何用查询变换器连接冻结的图像编码器和冻结的语言模型？,多模态学习,13,13,41,1,1,2301.12597,2307.15818,2204.14198
+2204.14198,Flamingo: a Visual Language Model for Few-Shot Learning,多模态学习,如何用门控交叉注意力学习图文交错的少样本任务？,多模态学习,54,54,156,1,35,2204.14198,2010.11929,2103.00020
+2304.08485,Visual Instruction Tuning,多模态学习,如何利用自动生成的视觉对话指令训练通用图像聊天助手？,多模态学习,25,25,70,2,2,2201.12086,2304.08485,2407.21783
+2303.15343,Sigmoid Loss for Language Image Pre-Training,多模态学习,图文预训练中怎样用逐对逻辑损失取代全局归一化？,自然语言处理,17,17,54,1,3,2303.15343,2502.14786,2511.16719
+2311.06242,Florence-2: Advancing a Unified Representation for a Variety of Vision Tasks,多模态学习,如何用统一提示和序列到序列框架处理多种细粒度视觉任务？,计算机视觉,35,35,98,1,3,2311.06242,2511.16719,2506.09985
+2303.08774,GPT-4 Technical Report,多模态学习,哪份技术报告介绍了在模拟律师资格考试上表现优异的多模态大模型？,多模态学习,100,100,246,4,28,2407.21783,2511.21631,2505.09388
+2502.14786,"SigLIP 2: Multilingual Vision-Language Encoders with Improved Semantic Understanding, Localization, and Dense Features",多模态学习,如何将多语言图文编码器的定位能力和稠密特征一起增强？,多模态学习,20,20,54,1,1,2502.14786,2508.10104,2407.21783
+2511.21631,Qwen3-VL Technical Report,多模态学习,哪种视觉语言模型用交错位置编码与时间戳理解长视频？,多模态学习,42,42,122,1,4,2511.21631,2603.14482,2506.09985
+1312.6114,Auto-Encoding Variational Bayes,生成模型,如何借助重参数化技巧对连续隐变量进行变分推断？,生成模型,14,14,35,1,2,1312.6114,2010.02502,2006.11239
+1406.2661,Generative Adversarial Networks,生成模型,如何让生成器与判别器通过极小极大博弈共同训练？,生成模型,9,9,25,1,4,1406.2661,2010.02502,2006.11239
+2006.11239,Denoising Diffusion Probabilistic Models,生成模型,如何训练神经网络逐步逆转高斯加噪过程生成图像？,生成模型,25,25,53,1,9,2006.11239,2212.09748,2112.10752
+2010.02502,Denoising Diffusion Implicit Models,生成模型,怎样用非马尔可夫过程实现少步确定性扩散采样？,生成模型,22,22,48,1,10,2010.02502,2006.11239,2212.09748
+2112.10752,High-Resolution Image Synthesis with Latent Diffusion Models,生成模型,怎样在压缩的潜在空间中进行高分辨率文本生成图像？,生成模型,45,45,96,1,6,2112.10752,2607.19064,2503.20314
+2212.09748,Scalable Diffusion Models with Transformers,生成模型,用变换器代替扩散模型中的卷积骨干，扩展计算量有何效果？,生成模型,25,25,54,1,2,2212.09748,2407.21783,2010.11929
+2210.02747,Flow Matching for Generative Modeling,生成模型,如何通过回归条件概率路径的向量场训练连续归一化流？,生成模型,28,28,59,1,3,2210.02747,2209.03003,2605.30280
+2209.03003,Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow,生成模型,怎样反复学习更直的传输路径来实现一步生成？,生成模型,41,41,90,1,1,2209.03003,2010.02502,2607.19064
+2503.20314,Wan: Open and Advanced Large-Scale Video Generative Models,生成模型,开放的视频生成模型如何支持文本到视频和图像到视频任务？,生成模型,60,60,147,1,1,2503.20314,2304.08485,2506.09985
+2607.19064,Mage-Flow: An Efficient Native-Resolution Foundation Model for Image Generation and Editing,生成模型,如何用原生分辨率基础模型同时进行图像生成和编辑？,生成模型,59,59,149,1,32,2607.19064,2112.10752,2503.20314
+1312.5602,Playing Atari with Deep Reinforcement Learning,强化学习,如何直接从雅达利游戏像素学习动作价值函数？,强化学习,9,9,29,1,7,1312.5602,1707.06347,1803.10122
+1707.06347,Proximal Policy Optimization Algorithms,强化学习,如何通过裁剪策略概率比限制每次策略更新的幅度？,强化学习,12,12,24,1,3,1707.06347,2501.12948,1801.01290
+1801.01290,Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor,强化学习,如何在离策略连续控制中同时最大化回报和策略熵？,强化学习,14,14,43,1,1,1801.01290,1707.06347,1312.5602
+1803.10122,World Models,强化学习,智能体如何在学习到的压缩梦境环境中训练控制器？,强化学习,21,21,70,1,6,1803.10122,2506.09985,2605.30280
+2307.15818,RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control,具身智能,如何将网络上的视觉语言知识迁移到机器人的动作指令？,多模态学习,26,26,69,1,3,2307.15818,2605.30280,2410.24164
+2406.09246,OpenVLA: An Open-Source Vision-Language-Action Model,具身智能,如何利用开源七十亿参数视觉语言动作模型微调机器人操作？,多模态学习,37,37,112,1,1,2406.09246,2307.15818,2506.09985
+2410.24164,π₀: A Vision-Language-Action Flow Model for General Robot Control,具身智能,如何用流匹配动作专家为不同机器人生成连续动作块？,具身智能,17,17,67,1,5,2410.24164,2605.30280,2506.09985
+2506.09985,"V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning",具身智能,如何利用自监督视频预测和少量机器人数据实现零样本规划？,具身智能,48,48,145,1,26,2506.09985,2603.14482,2605.30280
+2603.14482,V-JEPA 2.1: Unlocking Dense Features in Video Self-Supervised Learning,具身智能,如何让视频自监督预测模型学习更精细的稠密时空特征？,生成模型,37,37,107,1,1,2603.14482,2506.09985,2508.10104
+2605.30280,"Qwen-VLA: Unifying Vision-Language-Action Modeling across Tasks, Environments, and Robot Embodiments",具身智能,如何统一多任务多环境和不同机器人形态的视觉语言动作学习？,具身智能,34,34,113,1,1,2605.30280,2307.15818,2406.09246
