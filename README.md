@@ -1,5 +1,7 @@
 # 本地多模态文献与图像管理助手
 
+**[下载实验演示视频（MP4，13.5 MiB）](https://github.com/1119sjd-eng/Local-Multimodal-AI-Agent/releases/download/v1.0/demo.mp4)** · [查看 v1.0 发布页](https://github.com/1119sjd-eng/Local-Multimodal-AI-Agent/releases/tag/v1.0)
+
 [项目简介与核心功能](#项目简介与核心功能) · [环境配置与依赖安装](#环境配置与依赖安装) · [详细使用说明](#详细使用说明) · [技术选型](#技术选型) · [实验演示报告](#实验演示报告) · [终端运行截图](#终端运行截图)
 
 ## 项目简介与核心功能
