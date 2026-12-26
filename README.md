@@ -1,71 +1,132 @@
-# 本地多模态文献与图像助手
+# 本地多模态文献与图像管理助手
 
-用自然语言查找 PDF 或照片，查看命中页码和原文片段，按自定义主题归档论文。Python 命令行调用本机 Ollama，SQLite 保存索引。
+[项目简介与核心功能](#项目简介与核心功能) · [环境配置与依赖安装](#环境配置与依赖安装) · [详细使用说明](#详细使用说明) · [技术选型](#技术选型) · [实验演示报告](#实验演示报告) · [终端运行截图](#终端运行截图)
 
-[实验演示报告](#实验演示报告) · [我的冷启动文献测试](#我的冷启动文献测试) · [分类优化与方法对照](#分类优化与方法对照) · [逐篇评测记录](docs/comparison.csv)
+## 项目简介与核心功能
 
-“如何为新物品一次生成一组可能交互的用户？”这是我用自己的推荐系统文献测试的一道检索题。目标论文 SetLLM 的方法涉及用户选择，解决的却是物品冷启动。这个例子既能检验系统能否按研究任务找回论文，也能检验分类时能否区分研究对象和技术手段。
+这是一个用 Python 和 Ollama 实现的本地命令行助手。它能按论文内容查找 PDF、按自定义主题整理目录，也能根据文字描述查找图片。模型下载完成后，推理和索引均在本机完成。
 
-## 安装与启动
+“如何为新物品一次生成一组可能交互的用户？”这是我用自己的推荐系统文献测试的一道题。目标论文 SetLLM 的方法涉及用户选择，解决的却是物品冷启动。我用它检验系统能否在不知道文件名的情况下找回论文，并把它归入正确的研究方向。
 
-实验使用 Windows、Python 3.11.7、Ollama 0.40.25、i7-12700H、约 16 GB 内存和 RTX 3070 Laptop 8 GB。选择 0.6B 嵌入模型、2B 视觉模型和 7B 分类模型，分阶段运行以降低显存占用。无需单独安装 PyTorch 或 CUDA Python 包。
+| 核心功能 | 命令 | 实际输出或操作 |
+|---|---|---|
+| 导入论文库 | `index_papers` | 递归扫描 PDF，按页提取文本，保存片段、向量和路径 |
+| 导入图片库 | `index_images` | 为图片生成中文描述并建立向量索引 |
+| 单篇分类 | `add_paper` | 从指定主题中选一项，预览或移动 PDF |
+| 批量整理 | `organize_papers` | 递归分类目录中的 PDF，按主题建立子目录 |
+| 论文语义搜索 | `search_paper` | 返回相似度、路径、PDF 页码和片段，可只列文件 |
+| 以文搜图 | `search_image` | 返回相似度、图片路径和描述，可只列文件 |
 
-先安装并启动 [Ollama](https://ollama.com/download)。如果没有后台服务，在单独终端运行 `ollama serve`。在项目根目录用 PowerShell 执行以下命令，确认所用解释器是 Python 3.11。
+[个人冷启动文献测试](#我的冷启动文献测试) · [分类优化与方法对照](#分类优化与方法对照) · [附录 50 篇评测明细](docs/benchmark.md)
+
+## 环境配置与依赖安装
+
+本机使用 Windows、Python 3.11.7、Ollama 0.40.25、Intel i7-12700H、约 16 GB 内存和 RTX 3070 Laptop 8 GB 显存。以下示例使用 Windows PowerShell。请先安装 [Python 3.11](https://www.python.org/downloads/) 和 [Ollama](https://ollama.com/download)，并进入包含 `main.py` 的项目根目录。
+
+### 1. 获取项目并建立虚拟环境
+
+已下载并解压仓库的用户可跳过前两行。若 `python --version` 显示旧版 Python，请用 Python 3.11 解释器的完整路径创建环境。
 
 ```powershell
+git clone https://github.com/1119sjd-eng/Local-Multimodal-AI-Agent.git
+cd Local-Multimodal-AI-Agent
 python --version
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-ollama pull qwen3-embedding:0.6b
-ollama pull qwen3-vl:2b
-ollama pull qwen2.5:7b
-ollama list
 .\.venv\Scripts\Activate.ps1
+```
+
+如果 PowerShell 限制脚本执行，可跳过激活步骤，将后续命令中的 `python` 替换为 `.\.venv\Scripts\python.exe`，无需修改系统策略。macOS 和 Linux 可用 `python3.11 -m venv .venv`、`source .venv/bin/activate` 和 `python -m pip install -r requirements.txt`。
+
+### 2. 准备本地模型
+
+启动 Ollama。若没有后台服务，在单独终端运行 `ollama serve` 并保持窗口打开。已安装的模型可跳过对应下载命令。
+
+```powershell
+ollama pull qwen3-embedding:0.6b
+ollama pull qwen2.5:7b
+ollama pull qwen3-vl:2b
+ollama list
 python main.py --help
 ```
 
-若 PowerShell 禁止激活脚本，跳过激活，将下面命令中的 `python` 换成 `.\.venv\Scripts\python.exe`。macOS 和 Linux 可用 `python3.11 -m venv .venv` 和 `source .venv/bin/activate`，再安装依赖并拉取模型。首次下载需要联网。实验使用本地权重，推理请求发往 `127.0.0.1:11434`。
+确认 `ollama list` 中有三个模型，帮助中列出六个子命令。程序连接本机 `127.0.0.1:11434`。首次下载模型需要联网，三份权重合计约 7.2 GB，还需为索引和测试数据预留空间。
 
-## 使用方法
+## 详细使用说明
 
-准备一个存放 PDF 副本的目录 `data/papers`，另将照片放入 `data/images`。也可直接将参数替换成已有目录的绝对路径，含空格的路径加双引号。程序递归扫描，跳过项目的 .local、.git、.venv 等嵌套工作目录。可以直接指定 .local 中的子目录。
+### 1. 准备测试文件
 
-### 建库与检索
+在根目录创建 `papers` 和 `images` 两个目录，把待整理的 PDF **副本**与图片分别放进去。仓库未附带个人资料和模型。可以换成自己的目录，路径含空格时请加双引号。
+
+```text
+Local-Multimodal-AI-Agent/
+├── main.py
+├── papers/
+│   ├── SetLLM.pdf
+│   ├── PAnDA.pdf
+│   └── SAGE.pdf
+└── images/
+    ├── 000000000034.jpg
+    └── 000000000154.jpg
+```
+
+这些文件名来自演示样例。测试其他论文时，修改单篇命令的文件名和主题即可。没有个人文献时可按文末的[复现说明](#复现与使用限制)下载附录论文。图片可从 [COCO128](https://github.com/ultralytics/assets/releases/download/v0.0.0/coco128.zip) 解压后的 `coco128/images/train2017` 获取。
+
+### 2. 导入论文和图片
 
 ```powershell
-python main.py index_papers data/papers
-python main.py search_paper "目标未知时如何判断支持、反对或中立并给出依据" -k 2
-python main.py search_paper "重排搜索结果" --files-only
-python main.py index_images data/images
+python main.py index_papers papers
+python main.py index_images images
+```
+
+逐个显示处理状态，最后统计成功和失败的文件数。支持 PDF、JPG、JPEG、PNG、WebP 和 BMP。导入时递归扫描，跳过嵌套的 `.local`、`.venv` 和 `.git` 等工作目录。新增或修改文件后可重复执行导入，已索引且大小、修改时间和索引模型标识未变的文件会被跳过。
+
+### 3. 单篇分类与批量整理
+
+**先用 `--dry-run` 预览。去掉该参数会移动文件，批量命令也会扫描已有子目录。** 以下两组命令在同一个 PowerShell 窗口中执行。
+
+```powershell
+$topics = "用户冷启动与偏好推断,物品冷启动与虚拟交互生成,长尾序列推荐,语义与协同表征融合,大模型序列理解与蒸馏"
+python main.py add_paper "papers/SetLLM.pdf" --topics $topics --dry-run
+python main.py add_paper "papers/SetLLM.pdf" --topics $topics
+```
+
+```powershell
+python main.py organize_papers papers --topics $topics --dry-run
+python main.py organize_papers papers --topics $topics
+Get-ChildItem papers -Recurse -File -Name
+```
+
+单篇模式在文件所在目录建立主题子目录。若父目录已经是一个候选主题，重新分类会在同级目录间移动，避免重复嵌套。批量模式统一归入指定根目录的主题子目录。重名时追加编号，已归档的文件保持原位。程序会更新已有索引路径。若先归档后建库，请再运行 `python main.py index_papers papers`。
+
+### 4. 搜索论文、只列文件和以文搜图
+
+```powershell
+python main.py search_paper "如何为新物品一次生成一组可能交互的用户，避免逐个判断？" -k 1
+python main.py search_paper "如何同时缓解长尾用户和长尾物品的交互稀疏问题？" -k 2 --files-only
 python main.py search_image "草地上的斑马" -k 3
 python main.py search_image "餐盒里的水果和蔬菜" --files-only
 ```
 
-默认返回前 5 个文件。加 `--files-only` 只输出绝对路径。分值是归一化向量的点积，越高表示越相似，不能解释为概率。支持 JPG、JPEG、PNG、WebP 和 BMP。文件新增或修改后重新执行对应的 index 命令，已有索引会跳过大小、修改时间和模型配置未变的文件。检索跳过失效路径。
+| 参数 | 适用命令 | 含义 |
+|---|---|---|
+| `--topics` | 两个分类命令 | 必填，用中英文逗号分隔主题。模型只选一类，可自行加入“其他” |
+| `--dry-run` | 两个分类命令 | 显示预计归档位置，不移动文件 |
+| `-k` 或 `--top-k` | 两个搜索命令 | 返回文件数上限，默认 5，必须是正整数 |
+| `--files-only` | 两个搜索命令 | 只输出绝对路径，便于快速定位文件 |
 
-### 单篇与批量归档
+分数为余弦相似度，越高表示越相似，不能解释成概率。程序按每份文件的最高分片段排序。检索没有结果时，请确认已导入对应类型的文件，且文件仍在索引记录的位置。
 
-**省略 --dry-run 会移动文件。** 批量命令覆盖指定目录及已有子目录中的 PDF，请先在副本上预览。下列单篇示例假设目录中有 2025.ccl-1.23.pdf。
+## 技术选型
 
-```powershell
-$topics = "社交网络与立场检测,搜索与信息检索,智能体协作与模型记忆,推荐系统,计算机视觉,多视图聚类"
-python main.py add_paper "data/papers/2025.ccl-1.23.pdf" --topics $topics --dry-run
-python main.py add_paper "data/papers/2025.ccl-1.23.pdf" --topics $topics
-python main.py organize_papers data/papers --topics $topics --dry-run
-python main.py organize_papers data/papers --topics $topics
-python main.py index_papers data/papers
-```
-
-单篇命令在文件所在目录创建主题子目录。如果所在目录名已属于给定主题，则将其视作分类目录，避免重复嵌套，改分类时移到同级主题目录。批量命令统一归入指定根目录的主题子目录。目标重名会追加编号，已在目标目录的文件保持原位。归档会更新已索引路径，首次加入的文件需执行 index_papers 才能搜索。分类必须从给定主题中选择一项，可加入“其他”接收边界案例。
-
-## 技术设计
+在 8 GB 显存的笔记本上，我用 0.6B 模型处理频繁的向量计算，7B 模型负责分类决策，2B 视觉模型负责图片描述和无文字层 PDF 的转写。向量随文件信息保存在 SQLite 中，个人文献库无需额外运行数据库服务。
 
 | 模块 | 实现 |
 | --- | --- |
 | PDF 处理 | PyMuPDF 按物理页提取，最多 1550 字符一段，相邻段重叠 150 字符。整份无文字层时用视觉模型逐页转写，结果标记为【视觉转写】。 |
 | 语义检索 | qwen3-embedding:0.6b 批量编码。SQLite 保存路径、页码、正文、文件状态和向量。NumPy 计算余弦相似度，每篇保留最高分段。 |
 | 图片检索 | Pillow 缩放图片，qwen3-vl:2b 生成中文描述，再嵌入描述并与文本查询匹配。检索时无需重新读取图片像素。 |
-| 自动分类 | 从标题和摘要提取信息，qwen3-embedding:0.6b 排序，qwen2.5:7b 按 JSON Schema 从候选中选择。程序校验主题和目标目录。 |
+| 自动分类 | [classification.py](classification.py) 从标题和摘要提取信息，qwen3-embedding:0.6b 排序，qwen2.5:7b 按 JSON Schema 从候选中选择。程序校验主题和目标目录。 |
 
 `main.py` 管理命令和文件移动，`engine.py` 封装推理、抽取和索引。可用环境变量 EMBED_MODEL、VISION_MODEL、CHAT_MODEL 选择本机兼容模型。更换模型后建议重建索引。索引位于 `.local/index.sqlite`，含本机路径和原文，避免公开。若要清空库，关闭进程后将该文件移出项目备份，再重新建库。向量检索为线性扫描，适合个人规模的资料库。
 
@@ -79,6 +140,52 @@ python main.py index_papers data/papers
 
 ## 实验演示报告
 
+### 终端运行截图
+
+以下 7 张图直接截自本机 Windows 命令行窗口。为便于在一屏内看清完整输入和输出，我在独立目录运行与仓库相同的代码，使用 6 篇冷启动论文副本和 6 张 COCO128 图片，从空索引开始演示。后文另列个人资料和附录数据的完整测试结果。
+
+#### 1. 环境与程序入口
+
+检查 Python 版本、Ollama 已安装模型和程序帮助。帮助中列出了评测所需的六个子命令。
+
+![Python 3.11.7、Ollama 三个本地模型及 main.py 帮助](screenshots/env.png)
+
+#### 2. 论文与图片建库
+
+`index_papers` 和 `index_images` 各处理 6 个文件，失败数均为 0。此时论文还在同一个文件夹内。
+
+![论文和图片首次建立索引的逐文件记录](screenshots/index.png)
+
+#### 3. 单篇分类与批量整理
+
+先用 `add_paper` 归档 SetLLM，再用 `organize_papers` 递归处理同一目录。第二次扫描移动了 5 篇，其余 1 篇显示“已归档”。
+
+![SetLLM 的单篇归档与六篇论文的批量整理](screenshots/sort.png)
+
+#### 4. 核对分类后的文件夹
+
+我用 PowerShell 递归列出实际文件路径。6 篇论文落入 4 个主题目录，SetLLM 和 ColdLLM 同属物品冷启动，PAnDA 归入用户冷启动。另一个候选主题“语义与协同表征融合”没有命中文件，因此没有创建空目录。
+
+![Get-ChildItem 输出的主题子目录和论文文件名](screenshots/dirs.png)
+
+#### 5. 归档后检索与文件列表
+
+移动后直接执行 `search_paper`，不重复建库。第一条查询返回 SetLLM 的新路径、第 2 页和对应片段。第二条查询带 `--files-only`，只输出 SAGE 和 LLM-ESR 的路径，便于直接打开文件。
+
+![查询新物品潜在用户的论文片段，以及长尾推荐文件列表](screenshots/search.png)
+
+#### 6. 以文搜图
+
+查询“草地上的斑马”。前两项为斑马，第三项为马术场景。下方[完整图片实验](#附录检索与图片验证)中还可以对照返回图片的缩略图。
+
+![草地上的斑马查询结果、相似度和图像描述](screenshots/photos.png)
+
+#### 7. 自动化测试
+
+10 项离线测试通过。测试检查程序逻辑，模型实际返回结果见前六张图。
+
+![python -m unittest -v 的 10 项测试全部通过](screenshots/tests.png)
+
 ### 实验问题与数据
 
 我先用自己的论文和笔记测试日常归档，再从推荐系统文献中选出一组研究对象相近的论文，检查模型能否区分用户冷启动和物品冷启动。最后，我用作业附录的 50 篇论文比较三种分类方案，并用 COCO128 验证以文搜图。
@@ -90,7 +197,7 @@ python main.py index_papers data/papers
 | 作业附录 arXiv 论文 | 50 | 1,672 | 4,699 | 分类对照、50 道中文检索题 |
 | COCO128 | 128 张 | — | 128 条描述 | 文图匹配与相似场景误检 |
 
-个人库共 27 份 PDF，包含译文、笔记等资料，按文件计数。同一研究的不同版本可能分别命中。附录论文使用独立数据库，检索时不会混入个人文献。归档实验只操作副本，原件留在原目录。截图由实际命令输出排版后在浏览器中截取，搜图结果另附对应缩略图。
+个人库共 27 份 PDF，包含译文、笔记等资料，按文件计数。同一研究的不同版本可能分别命中。附录论文使用独立数据库，检索时不会混入个人文献。归档实验只操作副本，原件留在原目录。本节及后续各节的白底图片是较早实验的输出汇总图，由运行记录排版生成。上方黑底图片为本轮实际终端截图。
 
 ### 从混合目录开始
 
@@ -108,7 +215,7 @@ python main.py index_papers data/papers
 六个目录分别包含推荐系统 6 份、社交网络与立场检测 5 份、智能体协作与模型记忆 2 份，搜索与信息检索、计算机视觉和多视图聚类各 1 份。
 
 <details>
-<summary>查看单篇与批量归档的命令和路径截图</summary>
+<summary>查看 16 份资料的归档结果汇总图</summary>
 
 ![单篇分类与批量整理的运行记录](docs/archive.png)
 
